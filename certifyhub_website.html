@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CertifyHub – Online Certification Portal</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{--p:#4f46e5;--p2:#7c3aed;--d:#0f172a;--m:#64748b;--bg:#f1f5f9;--ok:#16a34a;--bad:#dc2626}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--d);line-height:1.5}
+a{color:var(--p);text-decoration:none}h1,h2,h3{line-height:1.2}
+header{background:#fff;position:sticky;top:0;z-index:20;box-shadow:0 1px 6px #0002;display:flex;align-items:center;gap:14px;padding:10px 20px;flex-wrap:wrap}
+header .logo{font-weight:800;font-size:1.3rem;color:var(--p)}
+nav{display:flex;gap:14px;flex:1;flex-wrap:wrap;align-items:center}nav a{color:var(--d);font-weight:500}
+#burger{display:none;background:none;border:0;font-size:1.6rem;margin-left:auto}
+.userbox{display:flex;gap:8px;align-items:center;font-size:.85rem}
+.wrap{max-width:1150px;margin:auto;padding:28px 18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
+.card{background:#fff;border-radius:12px;padding:16px;box-shadow:0 1px 4px #0001;margin-bottom:14px}
+.grid .card{margin:0;padding:0;overflow:hidden;display:flex;flex-direction:column}
+.cbody{padding:14px;display:flex;flex-direction:column;gap:6px;flex:1}
+.thumb{height:130px;display:flex;align-items:center;justify-content:center;font-size:3rem;background-size:cover;background-position:center}
+.tag{display:inline-block;background:#e0e7ff;color:var(--p);border-radius:20px;padding:2px 10px;font-size:.75rem;font-weight:600;margin-right:4px}
+.btn{display:inline-block;background:var(--p);color:#fff;border:0;border-radius:8px;padding:9px 16px;cursor:pointer;font-size:.95rem;font-weight:600}
+.btn.alt{background:#fff;color:var(--p);border:1px solid var(--p)}.btn.red{background:var(--bad)}.btn.green{background:var(--ok)}.btn.sm{padding:5px 10px;font-size:.8rem}
+input,select,textarea{padding:9px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;width:100%}
+textarea{min-height:90px;font-family:ui-monospace,monospace;font-size:.85rem}
+label{font-weight:600;font-size:.85rem;display:block;margin:10px 0 3px}
+.filters{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px;margin-bottom:18px}
+.slider{position:relative;height:340px;overflow:hidden;color:#fff}
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:20px;opacity:0;transition:opacity .8s}
+.slide.active{opacity:1}.slide h1{font-size:2.3rem;margin:0 0 8px}
+.sbtn{position:absolute;top:50%;background:#0006;color:#fff;border:0;font-size:1.6rem;padding:6px 12px;cursor:pointer}
+.herosearch{display:flex;gap:8px;max-width:520px;width:100%;margin-top:14px}
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.cat{background:#fff;border-radius:12px;padding:16px;text-align:center;color:var(--d);box-shadow:0 1px 4px #0001;font-weight:600}.cat:hover{transform:translateY(-3px)}
+.cat span{display:block;font-size:2rem}
+.bar{background:#e2e8f0;border-radius:10px;height:10px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ok)}
+.learn{display:grid;grid-template-columns:290px 1fr;gap:18px}
+.side a{display:block;padding:6px 8px;border-radius:6px;color:var(--d);font-size:.9rem}.side a.cur{background:#e0e7ff;font-weight:700}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.vid{position:relative;padding-top:56.25%;background:#000;border-radius:10px;overflow:hidden}.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.opt{display:flex;gap:8px;align-items:center;font-weight:400;padding:6px;border-radius:6px;margin:2px 0}.opt input{width:auto}
+.good{background:#dcfce7}.wrong{background:#fee2e2}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:10px;overflow:hidden}th,td{padding:9px;border-bottom:1px solid #e2e8f0;text-align:left;font-size:.9rem}th{background:#e0e7ff}
+.cert{background:#fffdf5;border:10px double #b48a28;padding:40px 20px;text-align:center;max-width:820px;margin:auto}
+.cert h1{font-family:Georgia,serif;font-size:2.4rem;margin:0;color:#7a5a10}.cert h2{font-family:Georgia,serif;color:var(--p)}
+footer{background:var(--d);color:#cbd5e1;padding:30px 18px;margin-top:30px}footer a{color:#a5b4fc;margin-right:12px}
+.fgrid{max-width:1150px;margin:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px}
+#toast{position:fixed;bottom:20px;right:20px;background:var(--d);color:#fff;padding:12px 18px;border-radius:8px;display:none;z-index:99}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}.ok{color:var(--ok)}.bad{color:var(--bad)}.muted{color:var(--m)}
+@media(max-width:760px){#burger{display:block}nav{display:none;width:100%;flex-direction:column;align-items:flex-start}nav.open{display:flex}
+.learn,.two,.filters{grid-template-columns:1fr}.slider{height:400px}.slide h1{font-size:1.6rem}}
+@media print{header,footer,.noprint{display:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <a class="logo" href="#/">🎓 CertifyHub</a>
+  <button id="burger" onclick="document.getElementById('nav').classList.toggle('open')">☰</button>
+  <nav id="nav"></nav>
+  <div class="userbox" id="userbox"></div>
+</header>
+<main id="app"></main>
+<footer id="foot"></footer>
+<div id="toast"></div>
+
+<script>
+/* ---------- helpers & data ---------- */
+const CATS=[['Web Development','🌐'],['Programming Languages','💻'],['Artificial Intelligence','🤖'],['Data Science','📊'],['Cyber Security','🔐'],['Cloud Computing','☁️'],['Database Management','🗄️'],['Software Testing','🧪'],['Mobile App Development','📱'],['UI/UX Design','🎨'],['Digital Marketing','📣'],['Business & Management','💼'],['Graphic Design','🖌️'],['Office Productivity','📎'],['Soft Skills','🤝']];
+const LEVELS=['Beginner','Intermediate','Advanced'];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const D=t=>'data:text/plain;charset=utf-8,'+encodeURIComponent(t);
+const linkOf=(v,label)=>v==='demo'?D('DEMO FILE\n'+label+'\n\nReplace this with a real file URL in the admin panel.'):v;
+const save=()=>localStorage.setItem('ocp',JSON.stringify(db));
+const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(window.tt);window.tt=setTimeout(()=>t.style.display='none',2800)};
+
+function seed(){
+  const T=[['Web Development','HTML, CSS & JavaScript Bootcamp',0,'30 hours'],['Programming Languages','Python Programming Essentials',0,'25 hours'],
+  ['Artificial Intelligence','Machine Learning Foundations',1,'40 hours'],['Data Science','Data Analysis with Python & Pandas',1,'35 hours'],
+  ['Cyber Security','Ethical Hacking Fundamentals',1,'28 hours'],['Cloud Computing','Cloud Practitioner Certification Prep',0,'20 hours'],
+  ['Database Management','SQL & Database Design Mastery',0,'22 hours'],['Software Testing','Selenium Test Automation',1,'24 hours'],
+  ['Mobile App Development','Flutter Mobile App Development',1,'38 hours'],['UI/UX Design','UI/UX Design Principles',0,'18 hours'],
+  ['Digital Marketing','Digital Marketing Professional',0,'20 hours'],['Business & Management','Project Management Professional',2,'32 hours'],
+  ['Graphic Design','Graphic Design Masterclass',0,'26 hours'],['Office Productivity','Advanced Excel for Professionals',1,'15 hours'],
+  ['Soft Skills','Communication & Leadership Skills',0,'12 hours'],['Web Development','Full-Stack React & Node.js',2,'60 hours']];
+  const courses=T.map((t,i)=>{const [cat,title,lv,dur]=t;
+    const names=[['Introduction','Setup & Tools'],['Core Concepts','Hands-on Practice'],['Real-world Project','Best Practices']];
+    return {id:i+1,title,category:cat,level:LEVELS[lv],duration:dur,image:'',published:true,featured:i%4==0,
+    desc:`A practical, industry-oriented certification course on ${title}. Learn step by step with videos, notes, assignments and a final quiz, then earn your certificate.`,
+    outcomes:['Understand the fundamentals','Build real-world mini projects','Apply best practices','Earn a verifiable certificate'],
+    prereq:lv?['Basic knowledge of the beginner-level course']:['No prior experience needed','A computer with internet access'],
+    modules:names.map((n,mi)=>({title:`Module ${mi+1}: ${['Getting Started','Core Skills','Projects'][mi]}`,practice:`Practice: complete 3 exercises on "${n[1]}" for ${title}.`,
+      lessons:n.map((ln,li)=>({id:`m${mi}l${li}`,title:ln,video:'https://www.youtube.com/watch?v=pQN-pnXPaVg',pdf:'demo',ppt:'demo',res:'demo'}))})),
+    assignments:[{id:1,title:'Assignment 1 – Mini Task',desc:`Complete the mini task for ${title} and upload your work.`,link:'demo'},{id:2,title:'Assignment 2 – Project Report',desc:'Write a one-page summary of your project.',link:'demo'}],
+    quiz:{timer:5,questions:[
+      {type:'mcq',q:`Which level is "${title}" designed for?`,options:LEVELS,answer:lv},
+      {type:'mcq',q:`Which category does this course belong to?`,options:[cat,CATS[(i+3)%15][0]==cat?CATS[(i+4)%15][0]:CATS[(i+3)%15][0],'Cooking'],answer:0},
+      {type:'tf',q:'This course includes modules, lessons and assignments.',options:[],answer:'true'},
+      {type:'short',q:'What document do you receive after completing the course? (one word)',options:[],answer:'certificate'}]}};});
+  return {courses,enrollments:[],subs:[],certs:[],news:[],user:{role:'student',name:'Demo Student'}};
+}
+let db=JSON.parse(localStorage.getItem('ocp')||'null')||seed();
+const admin=()=>db.user.role==='admin';
+const getC=id=>db.courses.find(c=>c.id==id);
+const enr=id=>db.enrollments.find(e=>e.courseId==id);
+const lessonsOf=c=>c.modules.flatMap(m=>m.lessons);
+function status(e,c){const tot=lessonsOf(c).length,done=e.done.filter(x=>lessonsOf(c).some(l=>l.id==x)).length;
+  const qok=!c.quiz.questions.length||(e.quiz&&e.quiz.passed);const pct=tot?Math.round(done/tot*100):0;
+  const complete=tot>0&&done==tot&&qok;return {tot,done,pct,qok,complete,label:complete?'Completed':done||e.quiz?'In progress':'Not started'}}
+const hue=c=>CATS.findIndex(x=>x[0]==c.category)*24+200;
+const icon=c=>(CATS.find(x=>x[0]==c.category)||['','📘'])[1];
+const thumb=c=>c.image?`<div class="thumb" style="background-image:url('${c.image}')"></div>`:`<div class="thumb" style="background:linear-gradient(135deg,hsl(${hue(c)},70%,55%),hsl(${hue(c)+40},70%,38%))">${icon(c)}</div>`;
+const card=c=>`<div class="card">${thumb(c)}<div class="cbody"><div><span class="tag">${esc(c.category)}</span></div><h3 style="margin:4px 0">${esc(c.title)}</h3>
+ <div class="muted" style="font-size:.85rem">⏱ ${esc(c.duration)} · 📶 ${c.level}</div><div style="margin-top:auto"><a class="btn sm" href="#/course/${c.id}">View Course</a></div></div></div>`;
+const embed=u=>{let m=u&&u.match(/(?:v=|youtu\.be\/|embed\/)([\w-]{11})/);return m?`<div class="vid"><iframe src="https://www.youtube.com/embed/${m[1]}" allowfullscreen></iframe></div>`:u?`<a class="btn alt" target="_blank" href="${esc(u)}">▶ Open video</a>`:'<p class="muted">No video.</p>'};
+const dl=(u,label,name)=>u?`<a class="btn alt sm" ${u.startsWith('data:')||u==='demo'?'download="'+name+'"':'target="_blank"'} href="${esc(linkOf(u,label))}">⬇ ${label}</a> `:'';
+
+/* ---------- DSL parsers for admin editor ---------- */
+const serMods=c=>c.modules.map(m=>`# ${m.title}\n`+m.lessons.map(l=>`- ${[l.title,l.video,l.pdf,l.ppt,l.res].join(' | ')}`).join('\n')+(m.practice?`\nPractice: ${m.practice}`:'')).join('\n\n');
+const parseMods=t=>{const ms=[];let m;t.split('\n').forEach(r=>{r=r.trim();if(!r)return;
+  if(r[0]=='#'){m={title:r.slice(1).trim(),lessons:[],practice:''};ms.push(m)}
+  else if(m&&/^practice:/i.test(r))m.practice=r.slice(9).trim();
+  else if(m&&r[0]=='-'){const p=r.slice(1).split('|').map(s=>s.trim());m.lessons.push({title:p[0],video:p[1]||'',pdf:p[2]||'',ppt:p[3]||'',res:p[4]||''})}});
+  ms.forEach((m,i)=>m.lessons.forEach((l,j)=>l.id=`m${i}l${j}`));return ms};
+const serA=c=>c.assignments.map(a=>[a.title,a.desc,a.link].join(' | ')).join('\n');
+const parseA=t=>t.split('\n').map(r=>r.split('|').map(s=>s.trim())).filter(p=>p[0]).map((p,i)=>({id:i+1,title:p[0],desc:p[1]||'',link:p[2]||''}));
+const serQ=c=>c.quiz.questions.map(x=>[x.type,x.q,x.type=='mcq'?x.options.join(';'):'',x.type=='mcq'?x.answer+1:x.answer].join(' | ')).join('\n');
+const parseQ=t=>t.split('\n').map(r=>r.split('|').map(s=>s.trim())).filter(p=>p.length>=4&&['mcq','tf','short'].includes(p[0]))
+  .map(p=>p[0]=='mcq'?{type:'mcq',q:p[1],options:p[2].split(';').map(s=>s.trim()),answer:(+p[3]||1)-1}:p[0]=='tf'?{type:'tf',q:p[1],options:[],answer:p[3].toLowerCase()}:{type:'short',q:p[1],options:[],answer:p[3]});
+
+/* ---------- layout ---------- */
+function chrome(){
+  $('#nav').innerHTML=`<a href="#/">Home</a><a href="#/courses">Courses</a><a href="#/my">My Learning</a><a href="#/verify">Verify Certificate</a>`+(admin()?`<a href="#/admin">⚙ Manage Courses</a><a href="#/subs">📝 Submissions</a>`:'');
+  $('#userbox').innerHTML=`<span title="Click to rename" style="cursor:pointer" onclick="rename()">👤 ${esc(db.user.name)}</span>
+   <select style="width:auto" onchange="db.user.role=this.value;save();chrome();location.hash='#/';route()"><option value="student" ${admin()?'':'selected'}>Student</option><option value="admin" ${admin()?'selected':''}>Admin / Instructor</option></select>`;
+  $('#foot').innerHTML=`<div class="fgrid"><div><h3>🎓 CertifyHub</h3><p>Learn. Get certified. Grow your career.</p></div>
+  <div><h4>Contact</h4><p>📍 12 Learning Street, Knowledge City<br>📞 +1 555 010 1234<br>✉️ support@certifyhub.demo</p></div>
+  <div><h4>Follow us</h4><a href="#">Facebook</a><a href="#">Twitter/X</a><a href="#">LinkedIn</a><a href="#">YouTube</a><a href="#">Instagram</a></div></div>
+  <p style="text-align:center;margin-top:20px;font-size:.8rem">© ${new Date().getFullYear()} CertifyHub – demo project</p>`;
+}
+function rename(){const n=prompt('Your name (printed on certificates):',db.user.name);if(n){db.user.name=n.trim();save();chrome()}}
+
+/* ---------- views ---------- */
+const views={};
+const nf=()=>'<div class="wrap"><h2>Not available</h2><p>This page or course could not be found, or you need to enroll first.</p><a class="btn" href="#/courses">Browse courses</a></div>';
+
+views.home=()=>{
+  setTimeout(initSlider,0);
+  const pub=db.courses.filter(c=>c.published);
+  const slides=[['Get Certified. Get Ahead.','Industry-recognised certification courses in 15 categories','#4f46e5,#7c3aed'],['Learn at Your Own Pace','Video lessons, notes, assignments and quizzes','#0891b2,#2563eb'],['Earn a Verifiable Certificate','Download your PDF certificate and share it anywhere','#db2777,#f97316']];
+  return `<div class="slider">${slides.map((s,i)=>`<div class="slide ${i?'':'active'}" style="background:linear-gradient(135deg,${s[2].split(',')[0]},${s[2].split(',')[1]})"><h1>${s[0]}</h1><p>${s[1]}</p>
+   ${i==0?`<form class="herosearch" onsubmit="event.preventDefault();location.hash='#/courses?q='+encodeURIComponent(this.q.value)"><input name="q" placeholder="Search courses…"><button class="btn" style="background:#111">Search</button></form>`:`<a class="btn" style="background:#fff;color:#111;margin-top:12px" href="#/courses">Explore Courses</a>`}</div>`).join('')}
+   <button class="sbtn" style="left:0" onclick="goSlide(-1)">‹</button><button class="sbtn" style="right:0" onclick="goSlide(1)">›</button></div>
+  <section class="wrap"><h2>⭐ Featured Certification Courses</h2><div class="grid">${pub.filter(c=>c.featured).slice(0,4).map(card).join('')}</div></section>
+  <section class="wrap"><h2>Popular Categories</h2><div class="cats">${CATS.map(c=>`<a class="cat" href="#/courses?cat=${encodeURIComponent(c[0])}"><span>${c[1]}</span>${esc(c[0])}<div class="muted" style="font-size:.75rem">${pub.filter(x=>x.category==c[0]).length} course(s)</div></a>`).join('')}</div></section>
+  <section class="wrap"><h2>🆕 Latest Courses</h2><div class="grid">${[...pub].sort((a,b)=>b.id-a.id).slice(0,4).map(card).join('')}</div></section>
+  <section class="wrap"><h2>🏆 Success Stories</h2><div class="grid">${[['Priya S.','Web Developer at TechNova','Landed a job 2 months after completing the Web Bootcamp.'],['Marcus L.','Data Analyst at DataWorks','Moved from sales to analytics with the Data Analysis course.'],['Aisha K.','Security Engineer','Used her ethical hacking certificate to get promoted.']].map(s=>`<div class="card" style="padding:16px"><h3>${s[0]}</h3><div class="tag">${s[1]}</div><p>${s[2]}</p></div>`).join('')}</div></section>
+  <section class="wrap"><h2>💬 Student Testimonials</h2><div class="grid">${[['“Clear lessons and great quizzes. The certificate was easy to verify.”','Rahul M.'],['“Assignments with instructor feedback made all the difference.”','Elena G.'],['“Flexible, affordable and practical.”','David T.']].map(s=>`<div class="card" style="padding:16px"><p><i>${s[0]}</i></p><b>— ${s[1]}</b> ⭐⭐⭐⭐⭐</div>`).join('')}</div></section>
+  <section class="wrap"><h2>📅 Upcoming Workshops</h2><div class="grid">${[['Intro to Generative AI','12 Jul · 6 PM · Online'],['Resume & LinkedIn Clinic','19 Jul · 4 PM · Online'],['Cloud Security Live Lab','26 Jul · 5 PM · Online']].map(s=>`<div class="card" style="padding:16px"><h3>${s[0]}</h3><p>${s[1]}</p><button class="btn alt sm" onclick="toast('Registered for workshop (demo)')">Register</button></div>`).join('')}</div></section>
+  <section class="wrap"><div class="card" style="text-align:center"><h2>📬 Newsletter</h2><p>Get new courses and workshop alerts.</p>
+   <form onsubmit="event.preventDefault();db.news.push(this.e.value);save();this.reset();toast('Subscribed! Thank you.')" style="display:flex;gap:8px;max-width:460px;margin:auto"><input name="e" type="email" required placeholder="you@example.com"><button class="btn">Subscribe</button></form></div></section>`;
+};
+let sIdx=0;
+function goSlide(d){const s=document.querySelectorAll('.slide');if(!s.length)return;s[sIdx].classList.remove('active');sIdx=(sIdx+d+s.length)%s.length;s[sIdx].classList.add('active')}
+function initSlider(){sIdx=0;window.sl=setInterval(()=>goSlide(1),5000)}
+
+views.courses=(_,q)=>{setTimeout(filterGrid,0);
+  return `<section class="wrap"><h2>Browse Courses</h2><div class="filters"><input id="fq" placeholder="🔍 Search courses…" value="${esc(q.get('q')||'')}" oninput="filterGrid()">
+  <select id="fc" onchange="filterGrid()"><option value="">All categories</option>${CATS.map(c=>`<option value="${esc(c[0])}" ${q.get('cat')==c[0]?'selected':''}>${esc(c[0])}</option>`).join('')}</select>
+  <select id="fl" onchange="filterGrid()"><option value="">All levels</option>${LEVELS.map(l=>`<option>${l}</option>`).join('')}</select></div><div class="grid" id="grid"></div></section>`};
+function filterGrid(){const q=($('#fq')||{}).value?.toLowerCase()||'',c=$('#fc').value,l=$('#fl').value;
+  const r=db.courses.filter(x=>x.published&&(!c||x.category==c)&&(!l||x.level==l)&&(x.title+x.desc+x.category).toLowerCase().includes(q));
+  $('#grid').innerHTML=r.length?r.map(card).join(''):'<p>No courses match your search.</p>'}
+
+views.course=id=>{const c=getC(id);if(!c||(!c.published&&!admin()))return nf();const e=enr(c.id),s=e&&status(e,c);
+  return `<section class="wrap"><div class="two" style="grid-template-columns:2fr 1fr"><div><span class="tag">${esc(c.category)}</span><span class="tag">${c.level}</span><span class="tag">⏱ ${esc(c.duration)}</span>
+  ${c.published?'':'<span class="tag" style="background:#fee2e2;color:#b91c1c">Unpublished</span>'}<h1>${esc(c.title)}</h1><p>${esc(c.desc)}</p>
+  <div class="card"><h3>🎯 Learning Outcomes</h3><ul>${c.outcomes.map(o=>`<li>${esc(o)}</li>`).join('')}</ul><h3>📌 Prerequisites</h3><ul>${c.prereq.map(o=>`<li>${esc(o)}</li>`).join('')}</ul></div>
+  <div class="card"><h3>📚 Course Content</h3>${c.modules.map(m=>`<b>${esc(m.title)}</b><ul>${m.lessons.map(l=>`<li>${esc(l.title)}</li>`).join('')}</ul>`).join('')}<p class="muted">${c.assignments.length} assignment(s) · ${c.quiz.questions.length}-question final quiz</p></div></div>
+  <div><div class="card" style="padding:0;overflow:hidden">${thumb(c)}<div style="padding:16px">
+  ${e?`<h3>Your Enrollment</h3><p>Enrolled: ${e.date}<br>Status: <b>${s.label}</b><br>Lessons: ${s.done}/${s.tot}<br>Quiz: ${e.quiz?e.quiz.pct+'% ('+(e.quiz.passed?'passed':'not passed')+')':'not taken'}</p><div class="bar"><i style="width:${s.pct}%"></i></div><p><a class="btn" href="#/learn/${c.id}">${s.pct?'Continue Learning':'Start Learning'}</a></p>`
+   :`<h3>Free Demo Enrollment</h3><button class="btn" onclick="enroll(${c.id})">Enroll Now</button>`}</div></div></div></div></section>`};
+function enroll(id){if(!enr(id)){db.enrollments.push({courseId:id,date:new Date().toISOString().slice(0,10),done:[],quiz:null,certNo:null});save();toast('Enrolled successfully!')}location.hash='#/learn/'+id}
+
+views.my=()=>{const list=db.enrollments;
+  return `<section class="wrap"><h2>My Learning</h2>${list.length?`<div class="grid">${list.map(e=>{const c=getC(e.courseId);if(!c)return'';const s=status(e,c);
+  return `<div class="card">${thumb(c)}<div class="cbody"><h3 style="margin:0">${esc(c.title)}</h3><div class="bar"><i style="width:${s.pct}%"></i></div><small>${s.pct}% · ${s.label} · enrolled ${e.date}</small>
+  <div style="margin-top:auto"><a class="btn sm" href="#/learn/${c.id}">Continue</a> ${s.complete?`<a class="btn sm green" href="#/cert/${c.id}">🎓 Certificate</a>`:''}</div></div></div>`}).join('')}</div>`:'<p>You have not enrolled in any course yet. <a href="#/courses">Browse courses</a></p>'}</section>`};
+
+views.learn=(id,q)=>{const c=getC(id),e=enr(id);if(!c||!e)return nf();const ls=lessonsOf(c),s=status(e,c);
+  const lid=q.get('l')||ls[0]?.id,tab=q.get('t')||'lesson',l=ls.find(x=>x.id==lid)||ls[0];
+  const done=e.done.includes(l?.id),idx=ls.indexOf(l),nx=ls[idx+1];
+  let body='';
+  if(tab=='lesson'&&l){body=`<h2>${esc(l.title)}</h2>${embed(l.video)}<div class="card" style="margin-top:12px"><b>Downloadable resources</b><br>
+    ${dl(l.pdf,'PDF Notes','notes.txt')}${dl(l.ppt,'PPT Presentation','slides.txt')}${dl(l.res,'Resources','resources.txt')}${(!l.pdf&&!l.ppt&&!l.res)?'<span class="muted">None</span>':''}</div>
+    <button class="btn ${done?'alt':'green'}" onclick="toggleDone(${c.id},'${l.id}')">${done?'✔ Completed (click to undo)':'Mark as complete'}</button>
+    ${nx?` <a class="btn" href="#/learn/${c.id}?l=${nx.id}">Next lesson →</a>`:` <a class="btn" href="#/quiz/${c.id}">Take final quiz →</a>`}`}
+  if(tab=='assign')body=`<h2>Assignments</h2>`+(c.assignments.map(a=>{const sub=db.subs.find(x=>x.courseId==c.id&&x.assignId==a.id&&x.student==db.user.name);
+    return `<div class="card"><h3>${esc(a.title)}</h3><p>${esc(a.desc)}</p>${dl(a.link,'Download Assignment','assignment.txt')}
+    ${sub?`<p>📤 Submitted <b>${esc(sub.fileName||'(text only)')}</b> on ${sub.date}<br>${sub.grade!==''&&sub.grade!=null?`Grade: <b>${sub.grade}/100</b><br>Instructor feedback: <i>${esc(sub.feedback)||'—'}</i>`:'<span class="muted">Awaiting evaluation (demo)</span>'}</p>`:''}
+    <label>${sub?'Re-submit':'Upload'} your work</label><input type="file" id="f${a.id}"><textarea id="n${a.id}" style="min-height:50px" placeholder="Notes for the instructor (optional)"></textarea>
+    <p><button class="btn sm" onclick="submitAssign(${c.id},${a.id})">Submit Assignment</button></p></div>`}).join('')||'<p>No assignments.</p>');
+  if(tab=='practice')body=`<h2>Practice Exercises</h2>`+c.modules.map(m=>`<div class="card"><b>${esc(m.title)}</b><p>${esc(m.practice||'No exercises.')}</p></div>`).join('');
+  const T=(k,n)=>`<a class="btn sm ${tab==k?'':'alt'}" href="#/learn/${c.id}?t=${k}&l=${l?.id}">${n}</a>`;
+  return `<section class="wrap"><a href="#/course/${c.id}">← ${esc(c.title)}</a>
+  <div class="card" style="margin-top:8px"><div class="bar"><i style="width:${s.pct}%"></i></div><small>${s.pct}% complete · ${s.label}${s.complete?` · <a href="#/cert/${c.id}"><b>🎓 Get your certificate</b></a>`:''}</small></div>
+  <div class="learn"><div class="card side">${c.modules.map(m=>`<b>${esc(m.title)}</b>`+m.lessons.map(x=>`<a class="${x.id==l?.id&&tab=='lesson'?'cur':''}" href="#/learn/${c.id}?l=${x.id}">${e.done.includes(x.id)?'✅':'⭕'} ${esc(x.title)}</a>`).join('')).join('')}
+  <hr><a href="#/quiz/${c.id}">📝 Final Quiz ${e.quiz?(e.quiz.passed?'✅':'❌'):''}</a></div>
+  <div><div class="tabs">${T('lesson','Lesson')}${T('assign','Assignments')}${T('practice','Practice')}<a class="btn sm alt" href="#/quiz/${c.id}">Quiz</a></div>${body}</div></div></section>`};
+function toggleDone(cid,lid){const e=enr(cid);e.done=e.done.includes(lid)?e.done.filter(x=>x!=lid):[...e.done,lid];save();route(true)}
+function submitAssign(cid,aid){const f=$('#f'+aid).files[0],n=$('#n'+aid).value;if(!f&&!n.trim())return toast('Attach a file or add a note');
+  db.subs=db.subs.filter(x=>!(x.courseId==cid&&x.assignId==aid&&x.student==db.user.name));
+  db.subs.push({id:Date.now(),courseId:cid,assignId:aid,student:db.user.name,fileName:f?f.name:'',note:n,date:new Date().toISOString().slice(0,10),grade:null,feedback:''});save();toast('Assignment submitted');route(true)}
+
+/* ---------- quiz ---------- */
+const same=(x,a)=>x.type=='mcq'?(a!==null&&a!==''&&+a===x.answer):x.type=='tf'?a===x.answer:!!a&&x.answer.split(';').some(k=>k.trim()&&a.toLowerCase().includes(k.trim().toLowerCase()));
+const ansTxt=(x,a)=>x.type=='mcq'?(x.options[a]??'— no answer —'):(a||'— no answer —');
+const corTxt=x=>x.type=='mcq'?x.options[x.answer]:x.answer;
+views.quiz=(id,q)=>{const c=getC(id),e=enr(id);if(!c||!e)return nf();const Q=c.quiz.questions;if(!Q.length)return `<div class="wrap"><h2>No quiz for this course</h2></div>`;
+  const r=e.quiz;
+  if(r&&q.get('review'))return `<section class="wrap"><h2>Quiz Review – ${esc(c.title)}</h2><p>Score: <b>${r.score}/${Q.length} (${r.pct}%)</b></p>${Q.map((x,i)=>{const ok=same(x,r.answers[i]);
+    return `<div class="card ${ok?'good':'wrong'}"><b>Q${i+1}. ${esc(x.q)}</b><br>Your answer: ${esc(ansTxt(x,r.answers[i]))} ${ok?'✔':'✘'}<br>${ok?'':`Correct answer: <b>${esc(corTxt(x))}</b>`}</div>`}).join('')}
+    <a class="btn" href="#/quiz/${c.id}">Back</a> <a class="btn alt" href="#/learn/${c.id}">Course</a></section>`;
+  return `<section class="wrap"><a href="#/learn/${c.id}">← Back to course</a><h2>Final Quiz – ${esc(c.title)}</h2>
+  ${r?`<div class="card"><h3>Last result: <span class="${r.passed?'ok':'bad'}">${r.score}/${Q.length} – ${r.pct}% – ${r.passed?'PASSED':'NOT PASSED'}</span></h3><p>Pass mark: 60%</p><a class="btn alt" href="#/quiz/${c.id}?review=1">Review answers</a>
+   ${status(e,c).complete?` <a class="btn green" href="#/cert/${c.id}">🎓 Certificate</a>`:''}</div>`:''}
+  <div class="card"><p>${Q.length} questions (MCQ, True/False, Short answer). ${c.quiz.timer?`⏱ Time limit: ${c.quiz.timer} min.`:'No time limit.'}</p><button class="btn" onclick="startQuiz(${c.id})">${r?'Retake Quiz':'Start Quiz'}</button></div></section>`};
+function startQuiz(id){const c=getC(id),Q=c.quiz.questions;
+  $('#app').innerHTML=`<section class="wrap"><h2>${esc(c.title)} – Quiz</h2>${c.quiz.timer?'<div class="card" style="position:sticky;top:60px;z-index:5"><b>⏱ Time left: <span id="tm"></span></b></div>':''}
+  <form id="qf" onsubmit="event.preventDefault();submitQuiz(${id})">${Q.map((x,i)=>`<div class="card"><b>Q${i+1}. ${esc(x.q)}</b> <span class="tag">${x.type=='mcq'?'MCQ':x.type=='tf'?'True/False':'Short answer'}</span><br>`+
+   (x.type=='mcq'?x.options.map((o,k)=>`<label class="opt"><input type="radio" name="q${i}" value="${k}"> ${esc(o)}</label>`).join(''):x.type=='tf'?['true','false'].map(o=>`<label class="opt"><input type="radio" name="q${i}" value="${o}"> ${o[0].toUpperCase()+o.slice(1)}</label>`).join(''):`<input name="q${i}" placeholder="Type your answer">`)+'</div>').join('')}
+  <button class="btn green">Submit Quiz</button></form></section>`;
+  clearInterval(window.qt);
+  if(c.quiz.timer){let t=c.quiz.timer*60;const f=()=>{$('#tm').textContent=Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};f();
+    window.qt=setInterval(()=>{t--;f();if(t<=0){clearInterval(window.qt);toast('Time is up – submitting');submitQuiz(id)}},1000)}}
+function submitQuiz(id){clearInterval(window.qt);const c=getC(id),e=enr(id),fd=new FormData($('#qf'));
+  const answers=c.quiz.questions.map((x,i)=>fd.get('q'+i));const score=c.quiz.questions.filter((x,i)=>same(x,answers[i])).length;
+  const pct=Math.round(score/c.quiz.questions.length*100);e.quiz={score,pct,passed:pct>=60,answers,date:new Date().toISOString().slice(0,10)};save();
+  location.hash='#/quiz/'+id+'?review=1';route()}
+
+/* ---------- certificates ---------- */
+function genCert(cid){const e=enr(cid),c=getC(cid);if(e.certNo)return;const d=new Date().toISOString().slice(0,10);
+  const no='OCP-'+d.slice(0,4)+'-'+Math.random().toString(36).slice(2,8).toUpperCase();
+  db.certs.push({no,courseId:cid,name:db.user.name,date:d,title:c.title,level:c.level,duration:c.duration});e.certNo=no;e.completedDate=d;save()}
+views.cert=id=>{const c=getC(id),e=enr(id);if(!c||!e)return nf();const s=status(e,c);
+  if(!s.complete)return `<div class="wrap"><h2>Certificate locked</h2><p>Complete all lessons (${s.done}/${s.tot}) and pass the final quiz (60%+) to unlock your certificate.</p><a class="btn" href="#/learn/${c.id}">Continue learning</a></div>`;
+  genCert(c.id);const ct=db.certs.find(x=>x.no==e.certNo);
+  return `<section class="wrap"><div class="noprint" style="text-align:center;margin-bottom:14px"><button class="btn" onclick="pdfCert('${ct.no}')">⬇ Download Certificate (PDF)</button> <button class="btn alt" onclick="print()">🖨 Print</button> <a class="btn alt" href="#/verify?no=${ct.no}">Verify</a></div>
+  <div class="cert"><div style="font-size:3rem">🎓</div><h1>Certificate of Completion</h1><p>This is to certify that</p><h2 style="font-size:2rem;margin:6px 0">${esc(ct.name)}</h2>
+  <p>has successfully completed the course</p><h2>${esc(ct.title)}</h2><p>${ct.level} level · ${esc(ct.duration)}</p>
+  <p><b>Completion Date:</b> ${ct.date}<br><b>Certificate No:</b> ${ct.no}</p><p class="muted" style="font-size:.8rem">Verify at CertifyHub → Verify Certificate (demo)</p></div></section>`};
+function pdfCert(no){const ct=db.certs.find(x=>x.no==no);if(!window.jspdf){toast('PDF library not loaded – use Print → Save as PDF');return print()}
+  const d=new jspdf.jsPDF({orientation:'landscape',unit:'pt',format:'a4'});
+  d.setDrawColor(180,138,40);d.setLineWidth(6);d.rect(20,20,802,555);d.setLineWidth(1.2);d.rect(34,34,774,527);
+  d.setFont('times','bold');d.setFontSize(40);d.setTextColor(122,90,16);d.text('Certificate of Completion',421,120,{align:'center'});
+  d.setFont('times','normal');d.setFontSize(16);d.setTextColor(60);d.text('This is to certify that',421,175,{align:'center'});
+  d.setFont('times','bolditalic');d.setFontSize(34);d.setTextColor(79,70,229);d.text(ct.name,421,225,{align:'center'});
+  d.setFont('times','normal');d.setFontSize(16);d.setTextColor(60);d.text('has successfully completed the course',421,270,{align:'center'});
+  d.setFont('times','bold');d.setFontSize(26);d.setTextColor(20);d.text(ct.title,421,315,{align:'center',maxWidth:700});
+  d.setFont('times','normal');d.setFontSize(14);d.text(`${ct.level} level  |  ${ct.duration}`,421,350,{align:'center'});
+  d.text('Completion Date: '+ct.date,421,420,{align:'center'});d.text('Certificate No: '+ct.no,421,445,{align:'center'});
+  d.setFontSize(11);d.setTextColor(120);d.text('CertifyHub – Online Certification Portal (demo certificate)',421,520,{align:'center'});d.save(ct.no+'.pdf')}
+views.verify=(_,q)=>{const no=(q.get('no')||'').trim().toUpperCase(),ct=no&&db.certs.find(x=>x.no==no);
+  return `<section class="wrap" style="max-width:600px"><h2>Certificate Verification (Demo)</h2><form class="card" onsubmit="event.preventDefault();location.hash='#/verify?no='+encodeURIComponent(this.no.value)"><label>Certificate number</label>
+  <input name="no" value="${esc(no)}" placeholder="OCP-2025-ABC123" required><p><button class="btn">Verify</button></p></form>
+  ${no?(ct?`<div class="card good"><h3 class="ok">✔ Valid certificate</h3><p>Holder: <b>${esc(ct.name)}</b><br>Course: ${esc(ct.title)}<br>Completed: ${ct.date}<br>No: ${ct.no}</p></div>`:`<div class="card wrong"><h3 class="bad">✘ Certificate not found</h3></div>`):''}</section>`};
+
+/* ---------- admin ---------- */
+const guard=()=>admin()?'':'<div class="wrap"><h2>🔒 Admin only</h2><p>Switch role to "Admin / Instructor" in the top bar.</p></div>';
+views.admin=()=>guard()||`<section class="wrap"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><h2>Course Management</h2><a class="btn" href="#/editor/new">+ Add Course</a></div>
+  <p>${db.courses.length} courses · ${db.enrollments.length} enrollments · ${db.certs.length} certificates issued</p>
+  <div style="overflow:auto"><table><tr><th>Title</th><th>Category</th><th>Level</th><th>Duration</th><th>Status</th><th>Actions</th></tr>
+  ${db.courses.map(c=>`<tr><td>${esc(c.title)}</td><td>${esc(c.category)}</td><td>${c.level}</td><td>${esc(c.duration)}</td><td>${c.published?'<span class="ok">Published</span>':'<span class="muted">Draft</span>'}</td>
+  <td><a class="btn sm" href="#/editor/${c.id}">Edit</a> <button class="btn sm alt" onclick="togglePub(${c.id})">${c.published?'Unpublish':'Publish'}</button> <button class="btn sm red" onclick="delCourse(${c.id})">Delete</button></td></tr>`).join('')}</table></div></section>`;
+function togglePub(id){const c=getC(id);c.published=!c.published;save();route(true)}
+function delCourse(id){if(!confirm('Delete this course and its enrollments?'))return;db.courses=db.courses.filter(c=>c.id!=id);db.enrollments=db.enrollments.filter(e=>e.courseId!=id);save();route(true)}
+let tmpImg=null;
+views.editor=id=>{if(!admin())return guard();const nw=id=='new',c=nw?{title:'',category:CATS[0][0],level:'Beginner',duration:'',desc:'',outcomes:[],prereq:[],image:'',published:false,featured:false,
+  modules:[{title:'Module 1',practice:'',lessons:[{id:'m0l0',title:'Lesson 1',video:'',pdf:'',ppt:'',res:''}]}],assignments:[],quiz:{timer:0,questions:[]}}:getC(id);if(!c)return nf();tmpImg=null;
+  return `<section class="wrap" style="max-width:850px"><h2>${nw?'Add':'Edit'} Course</h2><div class="card"><div class="two"><div><label>Title</label><input id="e_t" value="${esc(c.title)}"></div><div><label>Duration</label><input id="e_d" value="${esc(c.duration)}" placeholder="e.g. 20 hours"></div>
+  <div><label>Category</label><select id="e_c">${CATS.map(x=>`<option ${x[0]==c.category?'selected':''} value="${esc(x[0])}">${esc(x[0])}</option>`).join('')}</select></div>
+  <div><label>Level</label><select id="e_l">${LEVELS.map(x=>`<option ${x==c.level?'selected':''}>${x}</option>`).join('')}</select></div></div>
+  <label>Course description</label><textarea id="e_ds" style="font-family:inherit">${esc(c.desc)}</textarea>
+  <div class="two"><div><label>Learning outcomes (one per line)</label><textarea id="e_o">${esc(c.outcomes.join('\n'))}</textarea></div><div><label>Prerequisites (one per line)</label><textarea id="e_p">${esc(c.prereq.join('\n'))}</textarea></div></div>
+  <label>Course image</label><input type="file" accept="image/*" onchange="readImg(this)">${c.image?'<small>Current image will be kept unless you upload a new one.</small>':''}
+  <label><input type="checkbox" id="e_pub" style="width:auto" ${c.published?'checked':''}> Published</label><label><input type="checkbox" id="e_f" style="width:auto" ${c.featured?'checked':''}> Featured on home page</label></div>
+  <div class="card"><h3>Modules & lessons</h3><small class="muted">Format: <code># Module title</code>, then <code>- Lesson | video URL | PDF URL | PPT URL | resource URL</code>, optional <code>Practice: text</code>. Use <code>demo</code> for a sample file.</small><textarea id="e_m" style="min-height:220px">${esc(serMods(c))}</textarea></div>
+  <div class="card"><h3>Assignments</h3><small class="muted">One per line: <code>Title | Description | file URL (or demo)</code></small><textarea id="e_a">${esc(serA(c))}</textarea></div>
+  <div class="card"><h3>Quiz</h3><label>Timer in minutes (0 = no timer)</label><input type="number" min="0" id="e_qt" value="${c.quiz.timer}"><small class="muted">Per line:<br><code>mcq | Question | optA;optB;optC | correct option number</code><br><code>tf | Question | | true</code> &nbsp; <code>short | Question | | keyword1;keyword2</code></small>
+  <textarea id="e_q" style="min-height:160px">${esc(serQ(c))}</textarea></div>
+  <button class="btn green" onclick="saveCourse('${id}')">💾 Save Course</button> <a class="btn alt" href="#/admin">Cancel</a></section>`};
+function readImg(i){const f=i.files[0];if(!f)return;if(f.size>1.5e6){toast('Image too large (max 1.5MB)');i.value='';return}const r=new FileReader();r.onload=()=>tmpImg=r.result;r.readAsDataURL(f)}
+function saveCourse(id){const nw=id=='new',c=nw?{id:Math.max(0,...db.courses.map(x=>x.id))+1,image:''}:getC(id),L=v=>$(v).value.split('\n').map(s=>s.trim()).filter(Boolean);
+  if(!$('#e_t').value.trim())return toast('Title is required');
+  Object.assign(c,{title:$('#e_t').value.trim(),duration:$('#e_d').value,category:$('#e_c').value,level:$('#e_l').value,desc:$('#e_ds').value,outcomes:L('#e_o'),prereq:L('#e_p'),
+   published:$('#e_pub').checked,featured:$('#e_f').checked,modules:parseMods($('#e_m').value),assignments:parseA($('#e_a').value),quiz:{timer:+$('#e_qt').value||0,questions:parseQ($('#e_q').value)}});
+  if(tmpImg)c.image=tmpImg;if(nw)db.courses.push(c);
+  try{save();toast('Course saved');location.hash='#/admin'}catch(e){toast('Storage full – use a smaller image')}}
+views.subs=()=>guard()||`<section class="wrap"><h2>Assignment Submissions (Demo Evaluation)</h2>${db.subs.length?db.subs.map(s=>{const c=getC(s.courseId),a=c?.assignments.find(x=>x.id==s.assignId);
+  return `<div class="card"><b>${esc(s.student)}</b> – ${esc(c?.title)} – ${esc(a?.title)}<br><small>File: ${esc(s.fileName||'—')} · ${s.date}${s.note?' · Note: '+esc(s.note):''}</small>
+  <div class="two"><div><label>Grade (0-100)</label><input type="number" id="g${s.id}" min="0" max="100" value="${s.grade??''}"></div><div><label>Feedback</label><input id="fb${s.id}" value="${esc(s.feedback)}"></div></div>
+  <p><button class="btn sm" onclick="grade(${s.id})">Save evaluation</button></p></div>`}).join(''):'<p>No submissions yet. Switch to Student, enroll, and submit an assignment.</p>'}</section>`;
+function grade(id){const s=db.subs.find(x=>x.id==id);s.grade=$('#g'+id).value;s.feedback=$('#fb'+id).value;save();toast('Evaluation saved')}
+
+/* ---------- router ---------- */
+function route(keep){clearInterval(window.sl);clearInterval(window.qt);
+  const [p,qs]=(location.hash.slice(1)||'/').split('?'),seg=p.split('/').filter(Boolean),v=views[seg[0]||'home'];
+  const y=scrollY;$('#app').innerHTML=v?v(seg[1],new URLSearchParams(qs)):nf();scrollTo(0,keep===true?y:0)}
+addEventListener('hashchange',()=>{$('#nav').classList.remove('open');route()});
+chrome();route();
+</script>
+</body>
+</html>
